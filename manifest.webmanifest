@@ -1,0 +1,9 @@
+{
+  "name": "Sonam AI Studio",
+  "short_name": "Sonam Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0e16",
+  "theme_color": "#10131d",
+  "description": "Hindi Shorts production workspace"
+}
