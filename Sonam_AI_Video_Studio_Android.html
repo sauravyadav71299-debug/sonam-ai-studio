@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Sonam AI Video Studio — India Exposed News</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f32;--line:#29374d;--txt:#f3f6fb;--muted:#a9b7ca;--blue:#3978f6;--green:#19a875}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#111c30);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:18px 14px 40px}.brand{display:flex;gap:12px;align-items:center;margin:8px 0 18px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#3978f6,#19a875);display:grid;place-items:center;font-size:23px}.brand h1{font-size:19px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.card{background:rgba(19,31,50,.96);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 8px 24px #0002}
+h2{font-size:16px;margin:0 0 12px}.hint{color:var(--muted);font-size:12px;line-height:1.5}
+label{display:block;font-size:13px;color:#d7e1ef;margin:10px 0 6px}input,textarea,select{width:100%;border:1px solid #34445d;background:#0b1525;color:var(--txt);border-radius:10px;padding:12px;font:inherit}textarea{min-height:160px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+button,.download{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:white;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:7px}
+button.secondary{background:#253650;border:1px solid #3b4d67}button.green{background:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
+#previewWrap{display:flex;justify-content:center;background:#080d16;border-radius:14px;padding:10px}
+canvas{width:min(100%,300px);height:auto;aspect-ratio:9/16;background:#111;border-radius:8px}
+.scene{padding:12px;background:#0d1829;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.scene strong{font-size:12px;color:#8fb4ff}.scene p{margin:6px 0 0;line-height:1.45}
+#status{padding:10px;border-radius:10px;background:#0b1828;color:#bcd0ea;font-size:13px;line-height:1.45}
+.progress{height:7px;background:#27364d;border-radius:20px;overflow:hidden;margin-top:8px}.progress span{height:100%;width:0;background:var(--green);display:block}
+footer{color:#8494aa;text-align:center;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<main>
+ <div class="brand"><div class="logo">🎬</div><div><h1>SONAM AI VIDEO STUDIO</h1><p>India Exposed News · Android-first prototype</p></div></div>
+
+ <section class="card">
+  <h2>1. Apni news script daalo</h2>
+  <label for="headline">Video headline</label>
+  <input id="headline" maxlength="90" value="Aaj ki badi khabar">
+  <label for="script">Hindi voiceover script</label>
+  <textarea id="script" placeholder="Yahan apni verified Hindi news script paste karo...">आज की बड़ी खबर। इस वीडियो में हम समझेंगे कि यह खबर क्यों महत्वपूर्ण है। पूरी जानकारी के लिए आधिकारिक स्रोत और भरोसेमंद रिपोर्ट जरूर देखें।</textarea>
+  <p class="hint">Tip: 40–50 second Short ke liye lagbhag 85–115 Hindi words rakhein. Sirf verified facts use karein.</p>
+  <div class="row">
+   <button id="makeScenes">✨ Scenes banao</button>
+   <button id="sample" class="secondary">Sample script</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>2. Video style</h2>
+  <div class="row">
+   <div><label for="style">Theme</label><select id="style"><option value="news">Professional News</option><option value="cinema">Cinematic Explainer</option><option value="minimal">Clean Minimal</option></select></div>
+   <div><label for="ratio">Format</label><select id="ratio"><option value="portrait">9:16 Shorts / Reels</option></select></div>
+  </div>
+  <p class="hint">Ye prototype script ko scenes aur animated headline/captions mein arrange karta hai. Real news footage automatically fetch nahi karta.</p>
+ </section>
+
+ <section class="card">
+  <h2>3. Preview</h2>
+  <div id="previewWrap"><canvas id="canvas" width="720" height="1280"></canvas></div>
+  <div class="row" style="margin-top:10px">
+   <button id="prev" class="secondary">← Previous</button>
+   <button id="next" class="secondary">Next scene →</button>
+  </div>
+  <div id="sceneInfo" class="hint" style="margin-top:9px">Pehle “Scenes banao” dabayein.</div>
+  <div id="sceneList"></div>
+ </section>
+
+ <section class="card">
+  <h2>4. Apni voice ke saath video record karo</h2>
+  <p class="hint">Record dabane par browser microphone permission maangega. Har scene ko padhkar “Next scene” dabao. Aapki awaaz video ke saath record hogi. Headphones use karein; music baad mein add kar sakte hain.</p>
+  <div class="row">
+   <button id="record" class="green">● Start recording</button>
+   <button id="stop" class="secondary" disabled>■ Stop & save</button>
+  </div>
+  <div id="status" style="margin-top:10px">Ready. Pehle scenes generate karein.</div>
+  <div class="progress"><span id="bar"></span></div>
+  <p class="hint">Export format browser support ke hisaab se WebM hoga. Agar aapke phone par WebM preview na chale, file ko VN/CapCut mein import karke MP4 export kar sakte hain. Is prototype mein AI-generated voice, stock footage aur automatic fact-checking shamil nahi hain.</p>
+  <a id="download" class="download" href="#" style="display:none;margin-top:10px" download="sonam-news-short.webm">⬇ Download video</a>
+ </section>
+
+ <section class="card">
+  <h2>5. Publishing se pehle check</h2>
+  <p class="hint">☐ News claims aur dates verify kiye<br>☐ Visuals ke usage rights check kiye<br>☐ Captions / names / pronunciation check ki<br>☐ Final video khud review ki<br>☐ Approval ke baad hi publish kiya</p>
+ </section>
+ <footer>Sonam AI Video Studio · Local browser prototype · No account or API key required</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('canvas'),ctx=canvas.getContext('2d');
+let scenes=[],index=0,recorder=null,chunks=[],stream=null,raf=null,recording=false;
+function splitText(text,max=95){let words=text.trim().split(/\s+/).filter(Boolean),out=[],line='';for(const w of words){if((line+' '+w).trim().length>max&&line){out.push(line);line=w}else line=(line+' '+w).trim()}if(line)out.push(line);return out}
+function makeScenes(){
+ const raw=$('script').value.trim(); if(!raw){alert('Pehle script paste karein.');return}
+ const sentences=raw.match(/[^।.!?]+[।.!?]?/g)||[raw];
+ let groups=[],cur='';
+ for(let s of sentences){s=s.trim();if(!s)continue;if((cur+' '+s).length>145&&cur){groups.push(cur);cur=s}else cur=(cur+' '+s).trim()}
+ if(cur)groups.push(cur);
+ scenes=groups.map((t,i)=>({text:t,caption:t.length>95?t.slice(0,92)+'…':t}));
+ if(scenes.length===1 && scenes[0].text.length>150){let a=splitText(scenes[0].text,130);scenes=a.map(t=>({text:t,caption:t.length>95?t.slice(0,92)+'…':t}))}
+ index=0;renderList();draw();$('sceneInfo').textContent=`${scenes.length} scenes ready · Scene 1 / ${scenes.length}`;$('status').textContent='Scenes ready. Preview karein, phir recording shuru karein.';$('bar').style.width='0%';
+}
+function wrap(text,maxChars){let words=text.split(/\s+/),lines=[],line='';for(let w of words){if((line+' '+w).trim().length>maxChars&&line){lines.push(line);line=w}else line=(line+' '+w).trim()}if(line)lines.push(line);return lines}
+function draw(){
+ const w=canvas.width,h=canvas.height,style=$('style').value;
+ let g=ctx.createLinearGradient(0,0,w,h);
+ if(style==='cinema'){g.addColorStop(0,'#081a33');g.addColorStop(1,'#321b36')}else if(style==='minimal'){g.addColorStop(0,'#172033');g.addColorStop(1,'#101827')}else{g.addColorStop(0,'#09254a');g.addColorStop(1,'#101827')}
+ ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // news strip and brand
+ ctx.fillStyle='#e11d48';ctx.fillRect(0,100,w,12);
+ ctx.fillStyle='#fff';ctx.font='bold 34px Arial';ctx.fillText('INDIA EXPOSED NEWS',48,76);
+ ctx.fillStyle='#facc15';ctx.fillRect(48,160,125,7);
+ ctx.fillStyle='#dbeafe';ctx.font='bold 29px Arial';ctx.fillText('BREAKING UPDATE',48,220);
+ let headline=$('headline').value.trim()||'Aaj ki badi khabar';
+ ctx.fillStyle='#fff';ctx.font='bold 52px Arial';
+ let hl=wrap(headline,22);hl.slice(0,3).forEach((l,i)=>ctx.fillText(l,48,360+i*68));
+ ctx.fillStyle='#94a3b8';ctx.fillRect(48,610,w-96,2);
+ let t=scenes[index]?.caption||'Apni script paste karke scenes banayein';
+ ctx.fillStyle='#f8fafc';ctx.font='bold 39px Arial';
+ let lines=wrap(t,29).slice(0,6);lines.forEach((l,i)=>{ctx.fillStyle='#f8fafc';ctx.fillText(l,48,720+i*58)});
+ ctx.fillStyle='#facc15';ctx.fillRect(48,1100,150,9);
+ ctx.fillStyle='#cbd5e1';ctx.font='26px Arial';ctx.fillText('Verified information • Stay informed',48,1170);
+ ctx.fillStyle='#fff';ctx.font='24px Arial';ctx.fillText(`${index+1} / ${Math.max(scenes.length,1)}`,w-120,1225);
+}
+function renderList(){let el=$('sceneList');el.innerHTML='';scenes.forEach((s,i)=>{let d=document.createElement('div');d.className='scene';d.innerHTML=`<strong>SCENE ${i+1}</strong><p></p>`;d.querySelector('p').textContent=s.text;el.appendChild(d)})}
+function change(n){if(!scenes.length)return;index=Math.max(0,Math.min(scenes.length-1,n));draw();$('sceneInfo').textContent=`Scene ${index+1} / ${scenes.length}`;$('bar').style.width=((index+1)/scenes.length*100)+'%'}
+$('makeScenes').onclick=makeScenes;
+$('sample').onclick=()=>{$('headline').value='सरकार का नया फैसला: जानिए पूरी जानकारी';$('script').value='सरकार ने एक नए फैसले की जानकारी दी है। इस फैसले का असर किन लोगों पर पड़ेगा, यह समझना जरूरी है। आधिकारिक घोषणा के अनुसार, संबंधित विभाग ने जरूरी दिशा-निर्देश जारी किए हैं। किसी भी वायरल दावे पर भरोसा करने से पहले सरकारी नोटिस और विश्वसनीय समाचार रिपोर्ट जरूर देखें। हम आपको इस खबर से जुड़े अपडेट देते रहेंगे।';makeScenes()};
+$('prev').onclick=()=>change(index-1);$('next').onclick=()=>change(index+1);$('style').onchange=draw;$('headline').oninput=draw;
+async function startRec(){
+ if(!scenes.length)makeScenes();if(!scenes.length)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!canvas.captureStream){$('status').textContent='Is browser mein recording support nahi mila. Chrome ka latest version try karein.';return}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+  const canvasStream=canvas.captureStream(30);stream.getAudioTracks().forEach(t=>canvasStream.addTrack(t));
+  let opts={};if(MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus'))opts.mimeType='video/webm;codecs=vp9,opus';else if(MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus'))opts.mimeType='video/webm;codecs=vp8,opus';
+  recorder=new MediaRecorder(canvasStream,opts);chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{let blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),url=URL.createObjectURL(blob);$('download').href=url;$('download').style.display='inline-flex';$('download').textContent='⬇ Download video ('+(blob.size/1024/1024).toFixed(1)+' MB)';$('status').textContent='Recording saved. Download karein aur video review karein.';stream?.getTracks().forEach(t=>t.stop());canvasStream.getTracks().forEach(t=>t.stop());};
+  recorder.start(500);recording=true;$('record').disabled=true;$('stop').disabled=false;$('status').textContent='Recording ON. Scene padhkar Next scene dabate jaiye. Awaaz record ho rahi hai.';
+ }catch(e){$('status').textContent='Microphone permission nahi mili ya recording start nahi hui: '+e.message}
+}
+$('record').onclick=startRec;
+$('stop').onclick=()=>{if(recorder&&recorder.state!=='inactive')recorder.stop();recording=false;$('record').disabled=false;$('stop').disabled=true};
+makeScenes();
+</script>
+</body>
+</html>
